@@ -1,0 +1,17 @@
+{
+  "name": "lymph",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter lymph-frontend dev",
+    "build": "pnpm --filter lymph-frontend build",
+    "preview": "pnpm --filter lymph-frontend preview",
+    "serve": "pnpm --filter lymph-frontend serve",
+    "check": "pnpm --filter lymph-frontend check",
+    "gen-icons": "pnpm --filter lymph-frontend gen-icons",
+    "test": "pnpm --filter lymph-frontend test"
+  }
+}
