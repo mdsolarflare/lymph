@@ -1,7 +1,7 @@
 /**
  * Lymph service worker — zero-dependency, cache-first app shell.
  *
- * Update model: `gen-revision.ts` (part of `deno task build`) stamps the
+ * Update model: `gen-revision.ts` (part of `pnpm build`) stamps the
  * current BUILD_ID into this file AND emits `./cache-manifest.js` with
  * `self.CACHE_MANIFEST = { buildId, files }`. The cache name embeds the
  * buildId, so any content change ships a new cache; the old one is deleted
@@ -32,7 +32,7 @@ if (BUILD_ID !== CACHE_MANIFEST.buildId) {
       BUILD_ID.slice(0, 12)
     }…) does not match cache-manifest.js (${
       CACHE_MANIFEST.buildId.slice(0, 12)
-    }…) — regenerate both via \`deno task build\``,
+    }…) — regenerate both via \`pnpm build\``,
   );
 }
 const PRECACHE_URLS = ["./", ...CACHE_MANIFEST.files.map((f) => `./${f}`)];

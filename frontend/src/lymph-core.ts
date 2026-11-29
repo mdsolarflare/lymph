@@ -2,12 +2,13 @@
 // The generated .d.ts is all `any` (wasm-bindgen limitation), which strict
 // mode punishes with implicit-any errors everywhere — so this wrapper is the
 // single place casts happen, and the app imports fully-typed functions from
-// "lymph-core" (mapped here in deno.json).
+// "lymph-core" (mapped here in tsconfig.json and vite.config.ts).
 //
 // Field names mirror the crate's serde camelCase renames exactly.
 
 import * as raw from "../../core/pkg/lymph_core.js";
 import rawInit from "../../core/pkg/lymph_core.js";
+import wasmUrl from "../../core/pkg/lymph_core_bg.wasm?url";
 
 export interface WeightRecord {
   id: string;
@@ -82,7 +83,19 @@ export interface Sample {
   v: number;
 }
 
-export const init = rawInit as (moduleOrPath?: string | URL | WebAssembly.Module) => Promise<unknown>;
+export function init(
+  moduleOrPath?: string | URL | WebAssembly.Module,
+): Promise<unknown> {
+  return (
+    rawInit as (
+      input?:
+        | { module_or_path: string | URL | WebAssembly.Module }
+        | string
+        | URL
+        | WebAssembly.Module,
+    ) => Promise<unknown>
+  )({ module_or_path: moduleOrPath ?? wasmUrl });
+}
 
 export const encodeWeightCsv = raw.encodeWeightCsv as (records: WeightRecord[]) => string;
 export const encodePeriodCsv = raw.encodePeriodCsv as (records: PeriodRecord[]) => string;

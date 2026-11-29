@@ -212,7 +212,9 @@ export function App() {
   return (
     <>
       <input type="file" accept=".zip" style="display:none" id="__lymph_file_input"
-             onChange={onImportFile} ref={(el) => (fileInput = el as HTMLInputElement)} />
+             onChange={onImportFile} ref={(el) => {
+               fileInput = el;
+             }} />
       {isDesktop.value
         ? (
           <div class="expanded-layout">

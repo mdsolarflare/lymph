@@ -1,6 +1,7 @@
-// One-shot: rasterize favicon.svg into PWA PNG icons via headless Edge canvas.
-// Mirrors taskman's frontend/e2e/gen_icons.ts (proven on this machine).
-// Run from frontend/: deno task gen-icons
+// One-shot: rasterize public/favicon.svg into PWA PNG icons via headless browser canvas.
+// Mirrors taskman's frontend/e2e/gen_icons.ts (proven on Windows Edge and Linux Chrome).
+// Run from repo root or frontend/: pnpm gen-icons
+// Override browser binary via LYMPH_BROWSER=/path/to/chrome
 //
 // Background rules:
 //   - "any" icons keep the logo's own background (favicon.svg paints #111111).
@@ -8,40 +9,59 @@
 //     Android circle-crops maskable icons and iOS composites apple-touch
 //     icons over black — both mangle transparency, so give them #111111.
 
-const PUBLIC = new URL(".", import.meta.url);
+import { spawn } from "node:child_process";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+const PUBLIC = new URL("./public/", import.meta.url);
 
 // Serve favicon.svg over http (canvas on a file:// or null origin taints
 // same-origin images and toDataURL throws SecurityError).
-const server = Deno.serve({ port: 0 }, async (req) => {
-  const path = new URL(req.url).pathname;
+const server = createServer(async (req, res) => {
+  const path = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
   if (path === "/favicon.svg") {
-    const bytes = await Deno.readFile(new URL("favicon.svg", PUBLIC));
-    return new Response(bytes, { headers: { "content-type": "image/svg+xml" } });
+    const bytes = await readFile(new URL("favicon.svg", PUBLIC));
+    res.writeHead(200, { "content-type": "image/svg+xml" });
+    res.end(bytes);
+    return;
   }
-  return new Response("404", { status: 404 });
+  res.writeHead(404);
+  res.end("404");
 });
-const port = (server.addr as { port: number }).port;
+
+await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+const { port } = server.address() as AddressInfo;
 const origin = `http://127.0.0.1:${port}`;
 
-// Launch Edge headless (flags only — never pass a URL on the command line)
+// Launch headless Edge/Chrome (flags only — never pass a URL on the command line)
 const stamp = Date.now();
-const localAppData = Deno.env.get("LOCALAPPDATA") ??
-  `C:\\Users\\${Deno.env.get("USERNAME")}\\AppData\\Local`;
-const profileDir = `${localAppData}\\lymph-icon-gen-${stamp}`;
+const baseDir = process.env.LOCALAPPDATA ?? tmpdir();
+const profileDir = join(baseDir, `lymph-icon-gen-${stamp}`);
 const cdpPort = 9500 + Math.floor(Math.random() * 400);
-const proc = new Deno.Command(
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-  {
-    args: [
-      `--remote-debugging-port=${cdpPort}`,
-      `--user-data-dir=${profileDir}`,
-      "--headless=new",
-      "--no-first-run",
-    ],
-    stdout: "null",
-    stderr: "null",
-  },
-).spawn();
+const browserBin =
+  process.env.LYMPH_BROWSER ??
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
+
+const proc = spawn(
+  browserBin,
+  [
+    `--remote-debugging-port=${cdpPort}`,
+    `--user-data-dir=${profileDir}`,
+    "--headless=new",
+    "--no-first-run",
+    "--no-sandbox",
+  ],
+  { stdio: "ignore" },
+);
+
+interface CdpMessage {
+  id?: number;
+  result?: unknown;
+  error?: { message: string };
+}
 
 try {
   let wsUrl = "";
@@ -50,29 +70,28 @@ try {
     try {
       const res = await fetch(`http://127.0.0.1:${cdpPort}/json/version`);
       if (res.ok) {
-        const info = await res.json();
+        const info = (await res.json()) as { webSocketDebuggerUrl: string };
         wsUrl = info.webSocketDebuggerUrl;
         break;
       }
-    } catch { /* keep polling */ }
+    } catch {
+      /* keep polling */
+    }
   }
-  if (!wsUrl) throw new Error("Edge debug port never came up");
+  if (!wsUrl) throw new Error("Browser debug port never came up");
 
-  // Minimal CDP over raw WebSocket
-interface CdpMessage {
-  id?: number;
-  result?: unknown;
-  error?: { message: string };
-}
+  // Minimal CDP over Node 22 native WebSocket
   const sock = new WebSocket(wsUrl);
   await new Promise<void>((res, rej) => {
     sock.onopen = () => res();
     sock.onerror = (e) => rej(new Error(`WS open failed: ${String(e)}`));
   });
+
   let nextId = 1;
   const pending = new Map<number, (msg: CdpMessage) => void>();
   sock.onmessage = (e) => {
-    const m = JSON.parse(e.data as string) as CdpMessage;
+    const raw = typeof e.data === "string" ? e.data : String(e.data);
+    const m = JSON.parse(raw) as CdpMessage;
     if (typeof m.id === "number" && Number.isInteger(m.id)) {
       const res = pending.get(m.id);
       if (typeof res === "function") {
@@ -81,6 +100,7 @@ interface CdpMessage {
       }
     }
   };
+
   let activeSessionId: string | undefined;
   function send(method: string, params?: Record<string, unknown>) {
     const id = nextId++;
@@ -96,13 +116,13 @@ interface CdpMessage {
     });
   }
 
-  const { targetId } = await send("Target.createTarget", {
+  const { targetId } = (await send("Target.createTarget", {
     url: "about:blank",
-  }) as { targetId: string };
-  const { sessionId } = await send("Target.attachToTarget", {
+  })) as { targetId: string };
+  const { sessionId } = (await send("Target.attachToTarget", {
     targetId,
     flatten: true,
-  }) as { sessionId: string };
+  })) as { sessionId: string };
   activeSessionId = sessionId;
   await send("Runtime.enable");
 
@@ -137,28 +157,28 @@ interface CdpMessage {
     };
   })()`;
 
-  const r = await send("Runtime.evaluate", {
+  const r = (await send("Runtime.evaluate", {
     expression: expr,
     returnByValue: true,
     awaitPromise: true,
-  }) as Record<string, unknown>;
+  })) as Record<string, unknown>;
   const icons = (r.result as { value: Record<string, string> }).value;
   if (!icons || Object.keys(icons).length === 0) {
     throw new Error("Canvas eval returned no icons");
   }
   const outDir = new URL("icons/", PUBLIC);
-  await Deno.mkdir(outDir, { recursive: true });
+  await mkdir(outDir, { recursive: true });
   for (const [name, dataurl] of Object.entries(icons)) {
     const b64 = dataurl.split(",", 2)[1];
-    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-    await Deno.writeFile(new URL(`icons/${name}`, PUBLIC), bytes);
+    const bytes = Buffer.from(b64, "base64");
+    await writeFile(new URL(`icons/${name}`, PUBLIC), bytes);
     console.log(`${name}: ${bytes.length} bytes`);
   }
   sock.close();
 } finally {
   proc.kill();
-  try {
-    await server.shutdown();
-  } catch { /* already down */ }
+  server.closeAllConnections?.();
+  await new Promise<void>((res) => server.close(() => res())).catch(() => {});
+  await rm(profileDir, { recursive: true, force: true }).catch(() => {});
 }
-console.log("icons written to frontend/icons/");
+console.log("icons written to frontend/public/icons/");
