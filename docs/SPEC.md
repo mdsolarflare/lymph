@@ -277,20 +277,23 @@ auto-`now()`. Defaults must be valid (modal opens savable).
   `core/crates/lymph-core` — entities, validation, CSV/ZIP encode/decode,
   chart math, weight/volume math, import semantics — compiled to
   WebAssembly (wasm-pack, `web` target) and consumed by the frontend.
-- **Deno + TypeScript frontend (decided)**: Preact + `@preact/signals`; a
+- **pnpm + Vite + TypeScript frontend (decided)**: Preact + `@preact/signals`
+  in a root pnpm workspace (`pnpm-workspace.yaml` covering `frontend/`); a
   typed wasm wrapper (`frontend/src/lymph-core.ts`) is the single cast site.
-- Deno owns: dev server, bundling (`deno bundle --platform=browser`), task
-  runner. Cargo owns: core unit tests (`cargo test`) and the
-  `wasm32-unknown-unknown` compile gate.
-- PWA: zero-dependency service worker + build-time BUILD_ID cache
-  revisioning (taskman-consistent; see AGENTS.md "PWA" section).
+- pnpm + Vite own: dependency management, HMR dev server (`pnpm dev`),
+  production bundling (`pnpm build` → `frontend/dist/`), preview server
+  (`pnpm preview`), and TypeScript checks (`pnpm check`). Cargo owns: core unit
+  tests (`cargo test`) and the `wasm32-unknown-unknown` compile gate.
+- PWA: zero-dependency service worker (`frontend/public/sw.js`) + build-time
+  `BUILD_ID` cache revisioning (`gen-revision.ts`, invoked via Vite's
+  `closeBundle` hook; taskman-consistent; see AGENTS.md "PWA" section).
 
 **Repository layout (as built):**
 
 ```
 lymph/
 ├── core/        # Rust crate → WASM (no I/O, no browser APIs — pure logic)
-├── frontend/    # Deno + TypeScript app; builds static output (dist/)
+├── frontend/    # pnpm + Vite + TypeScript app; builds static output (dist/)
 ├── docs/        # SPEC.md (this file), DATA-EXCHANGE.md
 ├── android/     # Bubblewrap-generated TWA project (NOT STARTED — M3)
 └── e2e/         # Persisted browser test suite (NOT STARTED — see §11 debt)
@@ -299,10 +302,10 @@ lymph/
 **Testing consequences of the reboot:** the canvas-in-Shadow-DOM rendering that
 forced the entire Playwright + tesseract + ImageMagick OCR harness is gone —
 v2 renders real DOM, so E2E assertions become plain DOM queries. Keep the
-scenario checklist (it is platform-portable): seed → export (verify ZIP + 3
+scenario checklist (it is platform-portable): seed → export (verify ZIP + 4
 CSVs + headers + rows) → reload (data survives) → import "N added" → re-import
-"0 added, N duplicates" → snackbars exact. Headless Edge via CDP, the pattern
-already proven in this user's other projects. No OCR, ever again.
+"0 added, N duplicates" → snackbars exact. Headless Edge/Chrome via CDP, the
+pattern already proven in this user's other projects. No OCR, ever again.
 
 ## 10. Non-goals (explicit)
 
@@ -314,7 +317,7 @@ already proven in this user's other projects. No OCR, ever again.
 ## 11. Decisions (all resolved — recorded Sep 29, implemented since)
 
 1. **Rust's role**: pure WASM core library (no Rust server). ✓ shipped as `core/crates/lymph-core`.
-2. **Frontend**: Preact + signals, typed wasm wrapper, `deno bundle --platform=browser`. ✓ shipped.
+2. **Frontend**: Preact + signals, typed wasm wrapper, migrated from Deno to root pnpm workspace + Vite + TypeScript. ✓ shipped.
 3. **Storage**: localStorage CSV mirror, same legacy keys — existing browser data inherits itself. ✓ shipped.
 4. **Cutover data**: user holds an export ZIP; import covers migration. Rebuild landed on `prototype` directly. ✓ done.
 5. **PWA**: shipped (manifest + zero-dep SW + build-time BUILD_ID cache revisioning + update toast), taskman-consistent; verified offline + update cycle in-browser.

@@ -1,4 +1,4 @@
-//! wasm-bindgen surface for the frontend (Deno/TypeScript) — the only
+//! wasm-bindgen surface for the frontend (TypeScript/Preact) — the only
 //! platform-specific code in the crate, and only glue: parse JS values, call
 //! the pure core, serialize back. serde-wasm-bindgen does the conversions;
 //! entities are `#[serde(rename_all = "camelCase")]` so the boundary speaks the
