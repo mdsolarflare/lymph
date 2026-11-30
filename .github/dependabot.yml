@@ -17,6 +17,6 @@ updates:
 
   # Configuration for Rust/Cargo dependencies
   - package-ecosystem: "cargo"
-    directory: "/ichor/" # Adjust if your Cargo.toml is in a subdirectory
+    directory: "/core/" # Adjust if your Cargo.toml is in a subdirectory
     schedule:
       interval: "weekly"
