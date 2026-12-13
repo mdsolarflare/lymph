@@ -196,16 +196,16 @@ importers:
     devDependencies:
       '@preact/preset-vite':
         specifier: ^2.10.6
-        version: 2.10.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@26.6.11))
+        version: 2.10.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@26.6.12))
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
       vite:
         specifier: ^8.4.1
-        version: 8.4.1(@types/node@26.6.11)
+        version: 8.4.1(@types/node@26.6.12)
 
 packages:
 
@@ -474,8 +474,8 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@typescript/typescript-aix-ppc64@7.0.2':
     resolution: {integrity: sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==}
@@ -1081,19 +1081,19 @@ snapshots:
 
   '@oxc-project/types@0.160.0': {}
 
-  '@preact/preset-vite@2.10.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@26.6.11))':
+  '@preact/preset-vite@2.10.6(@babel/core@7.29.16)(preact@11.2.0)(vite@8.4.1(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.16
       '@babel/plugin-transform-react-jsx': 7.29.7(@babel/core@7.29.16)
       '@babel/plugin-transform-react-jsx-development': 7.29.7(@babel/core@7.29.16)
-      '@prefresh/vite': 2.4.12(preact@11.2.0)(vite@8.4.1(@types/node@26.6.11))
+      '@prefresh/vite': 2.4.12(preact@11.2.0)(vite@8.4.1(@types/node@26.6.12))
       '@rollup/pluginutils': 5.5.1
       babel-plugin-transform-hook-names: 1.0.2(@babel/core@7.29.16)
       debug: 4.4.3
       magic-string: 0.30.21
       picocolors: 1.1.1
-      vite: 8.4.1(@types/node@26.6.11)
-      vite-prerender-plugin: 0.5.14(vite@8.4.1(@types/node@26.6.11))
+      vite: 8.4.1(@types/node@26.6.12)
+      vite-prerender-plugin: 0.5.14(vite@8.4.1(@types/node@26.6.12))
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - preact
@@ -1117,7 +1117,7 @@ snapshots:
 
   '@prefresh/utils@1.2.1': {}
 
-  '@prefresh/vite@2.4.12(preact@11.2.0)(vite@8.4.1(@types/node@26.6.11))':
+  '@prefresh/vite@2.4.12(preact@11.2.0)(vite@8.4.1(@types/node@26.6.12))':
     dependencies:
       '@babel/core': 7.29.16
       '@prefresh/babel-plugin': 0.5.4(@babel/core@7.29.16)
@@ -1125,7 +1125,7 @@ snapshots:
       '@prefresh/utils': 1.2.1
       '@rollup/pluginutils': 4.2.1
       preact: 11.2.0
-      vite: 8.4.1(@types/node@26.6.11)
+      vite: 8.4.1(@types/node@26.6.12)
     transitivePeerDependencies:
       - supports-color
 
@@ -1194,7 +1194,7 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -1498,7 +1498,7 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  vite-prerender-plugin@0.5.14(vite@8.4.1(@types/node@26.6.11)):
+  vite-prerender-plugin@0.5.14(vite@8.4.1(@types/node@26.6.12)):
     dependencies:
       kolorist: 1.8.0
       magic-string: 0.30.21
@@ -1506,9 +1506,9 @@ snapshots:
       simple-code-frame: 1.3.0
       source-map: 0.7.6
       stack-trace: 1.0.0
-      vite: 8.4.1(@types/node@26.6.11)
+      vite: 8.4.1(@types/node@26.6.12)
 
-  vite@8.4.1(@types/node@26.6.11):
+  vite@8.4.1(@types/node@26.6.12):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -1516,7 +1516,7 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
